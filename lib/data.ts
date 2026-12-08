@@ -27,7 +27,12 @@ export async function getSettings() {
   await connection();
   await need();
   const [row] = await db.select().from(settings).where(eq(settings.id, 1));
-  if (!row) throw new Error("Settings are missing. Run: npm run db:seed");
+  if (!row) {
+    await db.insert(settings).values({ id: 1 }).onConflictDoNothing();
+    const [created] = await db.select().from(settings).where(eq(settings.id, 1));
+    if (!created) throw new Error("Settings could not be initialized.");
+    return created;
+  }
   return row;
 }
 
