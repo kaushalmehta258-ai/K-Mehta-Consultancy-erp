@@ -28,7 +28,17 @@ export async function getSettings() {
   await need();
   const [row] = await db.select().from(settings).where(eq(settings.id, 1));
   if (!row) {
-    await db.insert(settings).values({ id: 1 }).onConflictDoNothing();
+    await db
+      .insert(settings)
+      .values({
+        id: 1,
+        orgName: "K Mehta Consultancy",
+        orgAddress: "",
+        orgGstin: "",
+        orgPhone: "",
+        orgEmail: "",
+      })
+      .onConflictDoNothing();
     const [created] = await db.select().from(settings).where(eq(settings.id, 1));
     if (!created) throw new Error("Settings could not be initialized.");
     return created;
