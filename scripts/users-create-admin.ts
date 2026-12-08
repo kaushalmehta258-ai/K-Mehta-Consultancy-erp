@@ -58,21 +58,29 @@ async function main() {
   const { db, pool, where } = scriptDb();
   try {
     console.log(`\nCreate an Admin in ${where}.\n`);
-    const name = await ask("Full name: ");
-    const email = (await ask("Email: ")).toLowerCase();
-    let password = "";
-    for (;;) {
-      password = await ask("Password (hidden): ", true);
+    const name = process.env.ADMIN_NAME || (await ask("Full name: "));
+    const email = (process.env.ADMIN_EMAIL || (await ask("Email: "))).toLowerCase();
+    let password = process.env.ADMIN_PASSWORD || "";
+    if (password) {
       const problem = passwordProblem(password, { name, email });
       if (problem) {
         console.log(problem);
-        continue;
+        process.exit(1);
       }
-      if ((await ask("Type it again (hidden): ", true)) !== password) {
-        console.log("The two passwords don't match. Please try again.");
-        continue;
+    } else {
+      for (;;) {
+        password = await ask("Password (hidden): ", true);
+        const problem = passwordProblem(password, { name, email });
+        if (problem) {
+          console.log(problem);
+          continue;
+        }
+        if ((await ask("Type it again (hidden): ", true)) !== password) {
+          console.log("The two passwords don't match. Please try again.");
+          continue;
+        }
+        break;
       }
-      break;
     }
     const auth = createAuth(db);
     await ensureAppUsersForTeam(db);
