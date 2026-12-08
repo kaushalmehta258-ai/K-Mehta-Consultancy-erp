@@ -37,6 +37,7 @@ export async function getSettings() {
         orgGstin: "",
         orgPhone: "",
         orgEmail: "",
+        defaultTerms: "",
       })
       .onConflictDoNothing();
     const [created] = await db.select().from(settings).where(eq(settings.id, 1));
